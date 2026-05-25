@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPH — Publishing House | Phalanx Prime</title>
+  <style>
+    :root {
+      --gold: #C9A84C; --gold-dim: rgba(201,168,76,0.1);
+      --black: #080808; --surface: #111111; --surface2: #181818; --surface3: #1e1e1e;
+      --border: rgba(201,168,76,0.15); --border2: rgba(255,255,255,0.06);
+      --text: #F2F0EB; --muted: rgba(242,240,235,0.4);
+      --green: #2ECC71; --red: #E74C3C; --amber: #F39C12; --blue: #5B8DEF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--black); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; font-size: 14px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 100; }
+    .h-left { display: flex; align-items: center; gap: 14px; }
+    .h-avatar { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--gold); object-fit: cover; }
+    .h-title { font-size: 10px; font-weight: 800; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); }
+    .h-sub { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; margin-top: 2px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .pill-green { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); padding: 0 32px; overflow-x: auto; }
+    .tab { padding: 12px 20px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .panel { display: none; padding: 32px; max-width: 1200px; margin: 0 auto; }
+    .panel.active { display: block; }
+    .sl { font-size: 9px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+    .sl::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px; }
+    @media(max-width:768px){.grid3{grid-template-columns:1fr;}}
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .stat-n { font-size: 32px; font-weight: 800; color: var(--gold); line-height: 1; margin-bottom: 4px; }
+    .stat-l { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+    /* manuscript cards */
+    .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap: 14px; }
+    .ms-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; transition: border-color 0.2s; cursor: pointer; }
+    .ms-card:hover { border-color: rgba(201,168,76,0.4); }
+    .ms-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+    .ms-meta { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+    .ms-stage { font-size: 10px; font-weight: 600; margin-bottom: 12px; }
+    .ms-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tag { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; }
+    .t-cm { background: rgba(91,141,239,0.1); color: var(--blue); border: 1px solid rgba(91,141,239,0.2); }
+    .t-rw { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
+    .t-dw { background: rgba(231,76,60,0.1); color: var(--red); border: 1px solid rgba(231,76,60,0.2); }
+    .t-eh { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid rgba(201,168,76,0.2); }
+    .t-ca { background: rgba(150,150,150,0.1); color: #aaa; border: 1px solid rgba(150,150,150,0.2); }
+    .dispatch-btn { width: 100%; background: var(--gold-dim); color: var(--gold); border: 1px solid var(--border); border-radius: 4px; padding: 9px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
+    .dispatch-btn:hover { background: rgba(201,168,76,0.2); }
+
+    /* dispatch modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: 100%; max-width: 560px; padding: 28px; }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+    .modal-sub { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+    .form-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: block; }
+    .form-select, .form-textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 4px; padding: 10px 12px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; margin-bottom: 14px; }
+    .form-select:focus, .form-textarea:focus { border-color: var(--gold); }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 6px; }
+    .btn-dispatch { flex: 1; background: var(--gold); color: var(--black); border: none; border-radius: 4px; padding: 11px; font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
+    .btn-cancel { background: transparent; color: var(--muted); border: 1px solid var(--border2); border-radius: 4px; padding: 11px 20px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; }
+    .dispatch-result { margin-top: 12px; padding: 10px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; display: none; }
+    .dispatch-result.ok { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
+    .dispatch-result.err { background: rgba(231,76,60,0.1); color: var(--red); border: 1px solid rgba(231,76,60,0.2); }
+
+    /* jobs table */
+    .jobs-table { width: 100%; border-collapse: collapse; }
+    .jobs-table th { text-align: left; font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); padding: 0 12px 10px; border-bottom: 1px solid var(--border); }
+    .jobs-table td { padding: 11px 12px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+    .jobs-table tr:hover td { background: rgba(255,255,255,0.015); }
+    .status-badge { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; }
+    .s-complete { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
+    .s-queued { background: rgba(243,156,18,0.1); color: var(--amber); border: 1px solid rgba(243,156,18,0.2); }
+    .s-progress { background: rgba(91,141,239,0.1); color: var(--blue); border: 1px solid rgba(91,141,239,0.2); }
+    .s-fail { background: rgba(231,76,60,0.1); color: var(--red); border: 1px solid rgba(231,76,60,0.2); }
+
+    /* agents panel */
+    .agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 14px; }
+    .agent-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+    .agent-id { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 2px; margin-bottom: 4px; }
+    .agent-name { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .agent-role { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+    .agent-status { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .loading { text-align: center; padding: 60px; color: var(--muted); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+    .filter-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-btn { padding: 5px 14px; border-radius: 4px; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: transparent; transition: all 0.15s; }
+    .filter-btn.active { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+    .empty { text-align: center; padding: 48px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="h-left">
+    <img class="h-avatar" src="https://media.base44.com/images/public/6a09c0c145d07632a00a058f/6a82b57f7_giles.png" alt="Giles" />
+    <div>
+      <div class="h-title">PPH — Publishing House</div>
+      <div class="h-sub">Collective Writings · Agent Dispatch Portal</div>
+    </div>
+  </div>
+  <div class="pill pill-green"><span class="dot"></span> Pipeline Active</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('manuscripts')">Manuscripts</div>
+  <div class="tab" onclick="switchTab('dispatch')">Dispatch Jobs</div>
+  <div class="tab" onclick="switchTab('agents')">Agents</div>
+</div>
+
+<!-- MANUSCRIPTS -->
+<div id="panel-manuscripts" class="panel active">
+  <div class="grid3" id="stats-row">
+    <div class="stat-card"><div class="stat-n" id="stat-total">—</div><div class="stat-l">Total Manuscripts</div></div>
+    <div class="stat-card"><div class="stat-n" id="stat-active">—</div><div class="stat-l">Active Pipeline</div></div>
+    <div class="stat-card"><div class="stat-n" id="stat-ready">—</div><div class="stat-l">Awaiting LPA-01</div></div>
+  </div>
+
+  <div class="sl">Manuscript Pipeline</div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterMS('all',this)">All</button>
+    <button class="filter-btn" onclick="filterMS('Caleb Moorcroft',this)">Caleb Moorcroft</button>
+    <button class="filter-btn" onclick="filterMS('Rowan Vale',this)">Rowan Vale</button>
+    <button class="filter-btn" onclick="filterMS('Damien Wilder',this)">Damien Wilder</button>
+    <button class="filter-btn" onclick="filterMS('Elias Hart',this)">Elias Hart</button>
+    <button class="filter-btn" onclick="filterMS('Charles Ashton',this)">Charles Ashton</button>
+  </div>
+
+  <div class="ms-grid" id="ms-grid"><div class="loading">Loading manuscripts…</div></div>
+</div>
+
+<!-- DISPATCH JOBS -->
+<div id="panel-dispatch" class="panel">
+  <div class="sl">Agent Job Log</div>
+  <div id="jobs-wrap"><div class="loading">Loading jobs…</div></div>
+</div>
+
+<!-- AGENTS -->
+<div id="panel-agents" class="panel">
+  <div class="sl">PPH Agent Registry</div>
+  <div class="agent-grid" id="agent-grid"></div>
+</div>
+
+<!-- DISPATCH MODAL -->
+<div class="modal-bg" id="dispatch-modal">
+  <div class="modal">
+    <div class="modal-title">Dispatch Agent Job</div>
+    <div class="modal-sub" id="modal-ms-title">—</div>
+
+    <label class="form-label">Select Agent</label>
+    <select class="form-select" id="modal-agent">
+      <option value="LPA-01">LPA-01 — Literary Production Assessment</option>
+      <option value="WRI-01">WRI-01 — Writer / Expansion Agent</option>
+      <option value="PRF-01">PRF-01 — Proofreading Agent</option>
+      <option value="FMT-01">FMT-01 — Formatting Agent</option>
+      <option value="CVR-01">CVR-01 — Cover Design Agent</option>
+      <option value="MKT-PH-01">MKT-PH-01 — Marketing Agent</option>
+      <option value="DST-01">DST-01 — Distribution Agent</option>
+      <option value="LEG-01">LEG-01 — Legal / Rights Agent</option>
+      <option value="AUD-01">AUD-01 — Audiobook Agent</option>
+      <option value="SCR-01">SCR-01 — Scoring Agent</option>
+    </select>
+
+    <label class="form-label">Task Instructions</label>
+    <textarea class="form-textarea" id="modal-task" placeholder="Describe what you need the agent to do…"></textarea>
+
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-dispatch" onclick="dispatchJob()">Dispatch Agent →</button>
+    </div>
+    <div class="dispatch-result" id="dispatch-result"></div>
+  </div>
+</div>
+
+<script>
+const API_KEY = '8c0aa374be3a4d9cb50ef5905c48ce62';
+const APP_ID  = '6a09c0c145d07632a00a058f';
+const BASE    = `https://app.base44.com/api/apps/${APP_ID}/entities`;
+
+async function apiFetch(entity, query={}) {
+  const params = new URLSearchParams({ ...query, limit: 200 });
+  const r = await fetch(`${BASE}/${entity}?${params}`, {
+    headers: { 'api_key': API_KEY }
+  });
+  return r.json();
+}
+
+async function apiPost(entity, data) {
+  const r = await fetch(`${BASE}/${entity}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'api_key': API_KEY },
+    body: JSON.stringify(data)
+  });
+  return r.json();
+}
+
+let allManuscripts = [];
+let currentFilter = 'all';
+let currentMS = null;
+
+const penColour = {
+  'Caleb Moorcroft': 't-cm',
+  'Rowan Vale': 't-rw',
+  'Damien Wilder': 't-dw',
+  'Elias Hart': 't-eh',
+  'Charles Ashton': 't-ca',
+};
+
+function stageColour(stage='') {
+  if (stage.includes('LPA')) return '#F39C12';
+  if (stage.includes('Published')) return '#2ECC71';
+  if (stage.includes('Dead') || stage.includes('Archived')) return '#666';
+  if (stage.includes('WRI')) return '#5B8DEF';
+  if (stage.includes('Draft')) return '#C9A84C';
+  return 'rgba(242,240,235,0.5)';
+}
+
+function renderManuscripts(filter='all') {
+  const grid = document.getElementById('ms-grid');
+  const list = filter === 'all' ? allManuscripts : allManuscripts.filter(m => m.pen_name === filter);
+  const active = allManuscripts.filter(m => m.status === 'Active');
+  const awaiting = allManuscripts.filter(m => (m.pipeline_stage||'').includes('LPA'));
+
+  document.getElementById('stat-total').textContent = allManuscripts.length;
+  document.getElementById('stat-active').textContent = active.length;
+  document.getElementById('stat-ready').textContent = awaiting.length;
+
+  if (!list.length) { grid.innerHTML = '<div class="empty">No manuscripts found.</div>'; return; }
+
+  grid.innerHTML = list.map(m => `
+    <div class="ms-card">
+      <div class="ms-title">${m.title || 'Untitled'}</div>
+      <div class="ms-meta">${m.pen_name || '—'} ${m.word_count ? '· ' + m.word_count.toLocaleString() + ' words' : ''}</div>
+      <div class="ms-stage" style="color:${stageColour(m.pipeline_stage)}">${m.pipeline_stage || 'No stage set'}</div>
+      <div class="ms-tags">
+        <span class="tag ${penColour[m.pen_name]||'t-ca'}">${m.pen_name||'Unknown'}</span>
+        <span class="tag" style="background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--border2)">${m.status||'—'}</span>
+      </div>
+      ${m.status !== 'Archived' ? `<button class="dispatch-btn" onclick='openModal(${JSON.stringify({id:m.id,title:m.title,pen_name:m.pen_name,stage:m.pipeline_stage})})'>Dispatch Agent →</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function filterMS(val, el) {
+  currentFilter = val;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderManuscripts(val);
+}
+
+async function loadManuscripts() {
+  try {
+    const data = await apiFetch('CWManuscript');
+    allManuscripts = data.records || data || [];
+    renderManuscripts();
+  } catch(e) {
+    document.getElementById('ms-grid').innerHTML = '<div class="empty">Failed to load manuscripts.</div>';
+  }
+}
+
+async function loadJobs() {
+  const wrap = document.getElementById('jobs-wrap');
+  try {
+    const data = await apiFetch('CWAgentJob');
+    const jobs = (data.records || data || []).slice(0,50);
+    if (!jobs.length) { wrap.innerHTML = '<div class="empty">No jobs logged yet.</div>'; return; }
+
+    const statusClass = s => {
+      if (!s) return 's-queued';
+      const l = s.toLowerCase();
+      if (l.includes('complete')) return 's-complete';
+      if (l.includes('progress') || l.includes('running')) return 's-progress';
+      if (l.includes('fail') || l.includes('error')) return 's-fail';
+      return 's-queued';
+    };
+
+    wrap.innerHTML = `<table class="jobs-table">
+      <thead><tr>
+        <th>Agent</th><th>Manuscript</th><th>Task</th><th>Status</th><th>Date</th>
+      </tr></thead>
+      <tbody>${jobs.map(j => `<tr>
+        <td style="color:var(--gold);font-weight:700;font-size:11px">${j.agent_id||'—'}</td>
+        <td>${(j.manuscript_title||'—').substring(0,40)}</td>
+        <td style="color:var(--muted);font-size:11px">${(j.task||'—').substring(0,50)}</td>
+        <td><span class="status-badge ${statusClass(j.status)}">${j.status||'—'}</span></td>
+        <td style="color:var(--muted);font-size:11px">${j.created_date ? new Date(j.created_date).toLocaleDateString('en-AU') : '—'}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  } catch(e) {
+    wrap.innerHTML = '<div class="empty">Failed to load jobs.</div>';
+  }
+}
+
+const agents = [
+  { id:'LPA-01', name:'Literary Production Assessment', role:'Structural assessment, narrative arc, pacing, canon compliance, LPA scoring.', status:'Active' },
+  { id:'WRI-01', name:'Writer / Expansion Agent', role:'Prose expansion, chapter bridging, word count deficit resolution, continuity.', status:'Active' },
+  { id:'PRF-01', name:'Proofreading Agent', role:'Grammar, punctuation, style consistency, line edits.', status:'Active' },
+  { id:'FMT-01', name:'Formatting Agent', role:'EPUB, PDF, DOCX formatting for KDP and library platforms.', status:'Active' },
+  { id:'CVR-01', name:'Cover Design Agent', role:'Cover briefs, image prompts, design direction per pen-name visual canon.', status:'Active' },
+  { id:'MKT-PH-01', name:'Marketing Agent', role:'Blurbs, ad copy, launch briefs, social content for CW titles.', status:'Active' },
+  { id:'DST-01', name:'Distribution Agent', role:'KDP submission, platform listing, ASIN/ISBN tracking.', status:'Active' },
+  { id:'LEG-01', name:'Legal / Rights Agent', role:'Copyright registration, rights register, contract review.', status:'Active' },
+  { id:'AUD-01', name:'Audiobook Agent', role:'Audiobook production briefs, ACX submissions, narration specs.', status:'Active' },
+  { id:'SCR-01', name:'Scoring Agent', role:'Manuscript scoring, competitive analysis, market positioning.', status:'Active' },
+];
+
+function loadAgents() {
+  const grid = document.getElementById('agent-grid');
+  grid.innerHTML = agents.map(a => `
+    <div class="agent-card">
+      <div class="agent-id">${a.id}</div>
+      <div class="agent-name">${a.name}</div>
+      <div class="agent-role">${a.role}</div>
+      <div class="agent-status" style="color:var(--green)">● ${a.status}</div>
+    </div>
+  `).join('');
+}
+
+function openModal(ms) {
+  currentMS = ms;
+  document.getElementById('modal-ms-title').textContent = ms.title + ' · ' + ms.pen_name;
+  document.getElementById('modal-task').value = '';
+  document.getElementById('dispatch-result').style.display = 'none';
+
+  // Pre-fill task based on stage
+  const stage = ms.stage || '';
+  if (stage.includes('LPA')) document.getElementById('modal-task').value = 'Run full LPA-01 structural assessment. Output: score, issues, recommendations.';
+  else if (stage.includes('WRI')) document.getElementById('modal-task').value = 'Expand manuscript to commercial word count target. Maintain tone, continuity, and canon.';
+
+  document.getElementById('dispatch-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('dispatch-modal').classList.remove('open');
+  currentMS = null;
+}
+
+async function dispatchJob() {
+  if (!currentMS) return;
+  const agentId = document.getElementById('modal-agent').value;
+  const task = document.getElementById('modal-task').value.trim();
+  const res = document.getElementById('dispatch-result');
+
+  if (!task) { res.textContent = 'Task instructions required.'; res.className = 'dispatch-result err'; res.style.display='block'; return; }
+
+  const agentName = agents.find(a => a.id === agentId)?.name || agentId;
+
+  try {
+    await apiPost('CWAgentJob', {
+      agent_id: agentId,
+      agent_name: agentName,
+      manuscript_id: currentMS.id,
+      manuscript_title: currentMS.title,
+      task: task,
+      status: 'Queued',
+      interaction_id: `DISPATCH-CW-${Date.now()}-PMAJ`
+    });
+    res.textContent = `✓ ${agentId} dispatched for "${currentMS.title}". Job queued.`;
+    res.className = 'dispatch-result ok';
+    res.style.display = 'block';
+    setTimeout(() => { closeModal(); loadJobs(); }, 1800);
+  } catch(e) {
+    res.textContent = 'Dispatch failed. Try again.';
+    res.className = 'dispatch-result err';
+    res.style.display = 'block';
+  }
+}
+
+function switchTab(t) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  const tabs = ['manuscripts','dispatch','agents'];
+  document.querySelectorAll('.tab')[tabs.indexOf(t)]?.classList.add('active');
+  if (t === 'dispatch') loadJobs();
+}
+
+// init
+loadManuscripts();
+loadAgents();
+</script>
+</body>
+</html>
