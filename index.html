@@ -1,391 +1,622 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PPH — Publishing House | Phalanx Prime</title>
-  <style>
-    :root {
-      --gold: #C9A84C; --gold-dim: rgba(201,168,76,0.1);
-      --black: #080808; --surface: #111111; --surface2: #181818; --surface3: #1e1e1e;
-      --border: rgba(201,168,76,0.15); --border2: rgba(255,255,255,0.06);
-      --text: #F2F0EB; --muted: rgba(242,240,235,0.4);
-      --green: #2ECC71; --red: #E74C3C; --amber: #F39C12; --blue: #5B8DEF;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--black); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; font-size: 14px; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 100; }
-    .h-left { display: flex; align-items: center; gap: 14px; }
-    .h-avatar { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--gold); object-fit: cover; }
-    .h-title { font-size: 10px; font-weight: 800; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); }
-    .h-sub { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; margin-top: 2px; }
-    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
-    .pill-green { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-    .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); padding: 0 32px; overflow-x: auto; }
-    .tab { padding: 12px 20px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
-    .tab:hover { color: var(--text); }
-    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
-    .panel { display: none; padding: 32px; max-width: 1200px; margin: 0 auto; }
-    .panel.active { display: block; }
-    .sl { font-size: 9px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
-    .sl::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-    .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px; }
-    @media(max-width:768px){.grid3{grid-template-columns:1fr;}}
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
-    .stat-n { font-size: 32px; font-weight: 800; color: var(--gold); line-height: 1; margin-bottom: 4px; }
-    .stat-l { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPH — Publishing House</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --aurum: #C9A84C;
+    --obsidian: #0D0D0D;
+    --charcoal: #1A1A1A;
+    --deep: #111111;
+    --ecru: #E8E4DC;
+    --muted: #888;
+    --success: #2ecc71;
+    --warn: #f39c12;
+    --fail: #e74c3c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--obsidian); color: var(--ecru); font-family: 'Cormorant Garamond', Georgia, serif; min-height: 100vh; }
 
-    /* manuscript cards */
-    .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap: 14px; }
-    .ms-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; transition: border-color 0.2s; cursor: pointer; }
-    .ms-card:hover { border-color: rgba(201,168,76,0.4); }
-    .ms-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
-    .ms-meta { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
-    .ms-stage { font-size: 10px; font-weight: 600; margin-bottom: 12px; }
-    .ms-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tag { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; }
-    .t-cm { background: rgba(91,141,239,0.1); color: var(--blue); border: 1px solid rgba(91,141,239,0.2); }
-    .t-rw { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
-    .t-dw { background: rgba(231,76,60,0.1); color: var(--red); border: 1px solid rgba(231,76,60,0.2); }
-    .t-eh { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid rgba(201,168,76,0.2); }
-    .t-ca { background: rgba(150,150,150,0.1); color: #aaa; border: 1px solid rgba(150,150,150,0.2); }
-    .dispatch-btn { width: 100%; background: var(--gold-dim); color: var(--gold); border: 1px solid var(--border); border-radius: 4px; padding: 9px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
-    .dispatch-btn:hover { background: rgba(201,168,76,0.2); }
+  /* HEADER */
+  header {
+    background: var(--deep);
+    border-bottom: 2px solid var(--aurum);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--aurum); letter-spacing: 0.18em; }
+  header span { font-size: 0.75rem; color: var(--muted); font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.1em; }
 
-    /* dispatch modal */
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
-    .modal-bg.open { display: flex; }
-    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: 100%; max-width: 560px; padding: 28px; }
-    .modal-title { font-size: 16px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
-    .modal-sub { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
-    .form-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: block; }
-    .form-select, .form-textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 4px; padding: 10px 12px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; margin-bottom: 14px; }
-    .form-select:focus, .form-textarea:focus { border-color: var(--gold); }
-    .form-textarea { resize: vertical; min-height: 80px; }
-    .modal-btns { display: flex; gap: 10px; margin-top: 6px; }
-    .btn-dispatch { flex: 1; background: var(--gold); color: var(--black); border: none; border-radius: 4px; padding: 11px; font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
-    .btn-cancel { background: transparent; color: var(--muted); border: 1px solid var(--border2); border-radius: 4px; padding: 11px 20px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; }
-    .dispatch-result { margin-top: 12px; padding: 10px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; display: none; }
-    .dispatch-result.ok { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
-    .dispatch-result.err { background: rgba(231,76,60,0.1); color: var(--red); border: 1px solid rgba(231,76,60,0.2); }
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 62px); }
 
-    /* jobs table */
-    .jobs-table { width: 100%; border-collapse: collapse; }
-    .jobs-table th { text-align: left; font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); padding: 0 12px 10px; border-bottom: 1px solid var(--border); }
-    .jobs-table td { padding: 11px 12px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
-    .jobs-table tr:hover td { background: rgba(255,255,255,0.015); }
-    .status-badge { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; }
-    .s-complete { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid rgba(46,204,113,0.2); }
-    .s-queued { background: rgba(243,156,18,0.1); color: var(--amber); border: 1px solid rgba(243,156,18,0.2); }
-    .s-progress { background: rgba(91,141,239,0.1); color: var(--blue); border: 1px solid rgba(91,141,239,0.2); }
-    .s-fail { background: rgba(231,76,60,0.1); color: var(--red); border: 1px solid rgba(231,76,60,0.2); }
+  /* SIDEBAR */
+  .sidebar { background: var(--charcoal); border-right: 1px solid #2a2a2a; padding: 1.5rem 1rem; overflow-y: auto; }
+  .sidebar-section { margin-bottom: 1.8rem; }
+  .sidebar h3 { font-family: 'Bebas Neue', sans-serif; font-size: 0.75rem; letter-spacing: 0.2em; color: var(--aurum); margin-bottom: 0.8rem; }
+  .agent-card {
+    background: var(--deep);
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    padding: 0.7rem 0.8rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .agent-card:hover { border-color: var(--aurum); }
+  .agent-card .agent-id { font-family: 'Bebas Neue', sans-serif; font-size: 0.7rem; color: var(--aurum); letter-spacing: 0.08em; }
+  .agent-card .agent-name { font-size: 0.8rem; margin: 0.15rem 0; color: var(--ecru); }
+  .agent-card .agent-status { font-size: 0.68rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; flex-shrink: 0; }
+  .dot.idle { background: #333; }
 
-    /* agents panel */
-    .agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 14px; }
-    .agent-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
-    .agent-id { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 2px; margin-bottom: 4px; }
-    .agent-name { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .agent-role { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
-    .agent-status { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
-    .loading { text-align: center; padding: 60px; color: var(--muted); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
-    .filter-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-    .filter-btn { padding: 5px 14px; border-radius: 4px; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: transparent; transition: all 0.15s; }
-    .filter-btn.active { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
-    .empty { text-align: center; padding: 48px; color: var(--muted); font-size: 12px; }
-  </style>
+  /* MAIN */
+  .main { padding: 1.8rem 2rem; overflow-y: auto; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; border-bottom: 1px solid #2a2a2a; padding-bottom: 0; }
+  .tab {
+    padding: 0.5rem 1.4rem 0.6rem;
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab:hover { color: var(--ecru); }
+  .tab.active { color: var(--aurum); border-bottom-color: var(--aurum); }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: var(--charcoal); border: 1px solid #2a2a2a; border-radius: 4px; padding: 1.2rem; text-align: center; }
+  .stat-card .num { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--aurum); letter-spacing: 0.05em; }
+  .stat-card .label { font-family: 'Bebas Neue', sans-serif; font-size: 0.65rem; color: var(--muted); margin-top: 0.2rem; letter-spacing: 0.15em; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; padding: 0.6rem 0.8rem; color: var(--muted); font-family: 'Bebas Neue', sans-serif; font-size: 0.68rem; letter-spacing: 0.15em; border-bottom: 1px solid #2a2a2a; }
+  td { padding: 0.7rem 0.8rem; border-bottom: 1px solid #1a1a1a; font-size: 0.84rem; vertical-align: middle; }
+  tr:hover td { background: #161616; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 0.18rem 0.55rem; border-radius: 2px; font-family: 'Bebas Neue', sans-serif; font-size: 0.68rem; letter-spacing: 0.08em; }
+  .badge.queued { background: #1a3a5c; color: #5b9bd5; }
+  .badge.running { background: #3a2a0a; color: var(--warn); }
+  .badge.complete { background: #0a2a1a; color: var(--success); }
+  .badge.failed { background: #2a0a0a; color: var(--fail); }
+  .badge.staged { background: #2a1a3a; color: #b07ad5; }
+  .badge.pipe-ready { background: #1a2a1a; color: var(--aurum); }
+  .badge.green { background: #0a2a1a; color: var(--success); }
+  .badge.amber { background: #3a2a0a; color: var(--warn); }
+  .badge.red { background: #2a0a0a; color: var(--fail); }
+
+  /* FORM */
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 0.4rem; }
+  .form-group select, .form-group input, .form-group textarea {
+    width: 100%; background: var(--charcoal); border: 1px solid #2a2a2a; color: var(--ecru);
+    padding: 0.6rem 0.8rem; border-radius: 3px; font-size: 0.88rem; font-family: 'Cormorant Garamond', serif;
+  }
+  .form-group select:focus, .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--aurum); }
+  .form-group textarea { height: 80px; resize: vertical; }
+  .btn { background: var(--aurum); color: var(--obsidian); border: none; padding: 0.65rem 2rem; border-radius: 3px; font-family: 'Bebas Neue', sans-serif; font-size: 0.9rem; letter-spacing: 0.1em; cursor: pointer; }
+  .btn:hover { opacity: 0.88; }
+  .btn-sm { padding: 0.3rem 0.9rem; font-size: 0.72rem; }
+  .btn-ghost { background: transparent; border: 1px solid var(--aurum); color: var(--aurum); }
+  .btn-ghost:hover { background: var(--aurum); color: var(--obsidian); }
+  .msg { padding: 1rem; background: var(--charcoal); border-radius: 4px; color: var(--muted); text-align: center; font-size: 0.85rem; }
+
+  /* STAGING LIBRARY */
+  .lib-filters { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+  .filter-btn {
+    padding: 0.35rem 1rem; border-radius: 3px; cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif; font-size: 0.72rem; letter-spacing: 0.1em;
+    background: var(--charcoal); border: 1px solid #2a2a2a; color: var(--muted);
+    transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--aurum); color: var(--aurum); }
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
+  .ms-card {
+    background: var(--charcoal);
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .ms-card:hover { border-color: var(--aurum); box-shadow: 0 0 16px rgba(201,168,76,0.08); }
+  .ms-card.selected { border-color: var(--aurum); box-shadow: 0 0 20px rgba(201,168,76,0.15); }
+  .ms-card .ms-title { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 700; color: var(--ecru); margin-bottom: 0.3rem; }
+  .ms-card .ms-pen { font-family: 'Bebas Neue', sans-serif; font-size: 0.68rem; color: var(--aurum); letter-spacing: 0.1em; margin-bottom: 0.6rem; }
+  .ms-card .ms-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.8rem; }
+  .ms-card .ms-flags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .flag {
+    padding: 0.15rem 0.5rem; border-radius: 2px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 0.62rem; letter-spacing: 0.06em;
+  }
+  .flag.on { background: #0a2a1a; color: var(--success); }
+  .flag.off { background: #1a1a1a; color: #444; }
+  .flag.warn { background: #3a2a0a; color: var(--warn); }
+  .flag.needed { background: #2a1a0a; color: var(--warn); border: 1px solid #5a3a0a; }
+  .ms-card .ms-actions { display: flex; gap: 0.5rem; }
+  .ms-card .ms-pipeline { 
+    position: absolute; top: 1rem; right: 1rem;
+    font-family: 'Bebas Neue', sans-serif; font-size: 0.62rem; letter-spacing: 0.08em;
+    padding: 0.2rem 0.6rem; border-radius: 2px;
+  }
+  .pipeline-staged { background: #2a1a3a; color: #b07ad5; }
+  .pipeline-pipe { background: #1a2a1a; color: var(--aurum); }
+  .pipeline-other { background: #1a1a1a; color: var(--muted); }
+
+  /* CHAT */
+  #pph-chat-bubble {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--aurum); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 4px 24px rgba(0,0,0,0.6);
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--obsidian);
+  }
+  #pph-chat-bubble:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(201,168,76,0.3); }
+  #pph-chat-panel {
+    position: fixed; bottom: 96px; right: 28px; z-index: 9998;
+    width: 390px; height: 530px;
+    background: var(--deep); border: 1px solid var(--aurum);
+    border-radius: 8px; display: none; flex-direction: column;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.8);
+    font-family: 'Cormorant Garamond', serif;
+  }
+  #pph-chat-panel.open { display: flex; }
+  #pph-chat-header {
+    background: var(--charcoal); border-bottom: 1px solid var(--aurum);
+    padding: 0.85rem 1rem; border-radius: 8px 8px 0 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  #pph-chat-header .title { color: var(--aurum); font-family: 'Bebas Neue', sans-serif; font-size: 0.85rem; letter-spacing: 0.15em; }
+  #pph-chat-header .close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; }
+  #pph-chat-header .close:hover { color: var(--aurum); }
+  #pph-chat-context {
+    padding: 0.4rem 1rem; font-size: 0.72rem; color: var(--muted);
+    background: #0a0a0a; border-bottom: 1px solid #1a1a1a;
+    font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.08em;
+  }
+  #pph-chat-messages {
+    flex: 1; overflow-y: auto; padding: 1rem;
+    display: flex; flex-direction: column; gap: 0.7rem;
+  }
+  #pph-chat-messages::-webkit-scrollbar { width: 3px; }
+  #pph-chat-messages::-webkit-scrollbar-thumb { background: var(--aurum); border-radius: 2px; }
+  .pph-msg { max-width: 90%; padding: 0.6rem 0.9rem; border-radius: 6px; font-size: 0.88rem; line-height: 1.55; white-space: pre-wrap; }
+  .pph-msg.user { background: var(--aurum); color: var(--obsidian); align-self: flex-end; font-weight: 600; }
+  .pph-msg.agent { background: var(--charcoal); color: var(--ecru); align-self: flex-start; border: 1px solid #2a2a2a; }
+  .pph-msg.typing { color: var(--muted); font-style: italic; background: var(--charcoal); align-self: flex-start; border: 1px solid #2a2a2a; }
+  #pph-chat-input-row {
+    padding: 0.75rem; border-top: 1px solid #1a1a1a;
+    display: flex; gap: 0.5rem; background: #0a0a0a;
+    border-radius: 0 0 8px 8px;
+  }
+  #pph-chat-input {
+    flex: 1; background: var(--charcoal); border: 1px solid #2a2a2a;
+    color: var(--ecru); padding: 0.55rem 0.8rem; border-radius: 4px;
+    font-size: 0.88rem; resize: none; height: 36px;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  #pph-chat-input:focus { outline: none; border-color: var(--aurum); }
+  #pph-chat-send {
+    background: var(--aurum); color: var(--obsidian); border: none;
+    border-radius: 4px; padding: 0 1rem;
+    font-family: 'Bebas Neue', sans-serif; font-size: 0.8rem; letter-spacing: 0.1em;
+    cursor: pointer;
+  }
+  #pph-chat-send:hover { opacity: 0.85; }
+  #pph-chat-send:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* SECTION HEADING */
+  .section-heading { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; color: var(--aurum); margin-bottom: 1.4rem; border-bottom: 1px solid #2a2a2a; padding-bottom: 0.5rem; }
+</style>
 </head>
 <body>
 
 <header>
-  <div class="h-left">
-    <img class="h-avatar" src="https://media.base44.com/images/public/6a09c0c145d07632a00a058f/6a82b57f7_giles.png" alt="Giles" />
-    <div>
-      <div class="h-title">PPH — Publishing House</div>
-      <div class="h-sub">Collective Writings · Agent Dispatch Portal</div>
-    </div>
-  </div>
-  <div class="pill pill-green"><span class="dot"></span> Pipeline Active</div>
+  <h1>PPH — PUBLISHING HOUSE</h1>
+  <span id="clock"></span>
 </header>
 
-<div class="tabs">
-  <div class="tab active" onclick="switchTab('manuscripts')">Manuscripts</div>
-  <div class="tab" onclick="switchTab('dispatch')">Dispatch Jobs</div>
-  <div class="tab" onclick="switchTab('agents')">Agents</div>
-</div>
-
-<!-- MANUSCRIPTS -->
-<div id="panel-manuscripts" class="panel active">
-  <div class="grid3" id="stats-row">
-    <div class="stat-card"><div class="stat-n" id="stat-total">—</div><div class="stat-l">Total Manuscripts</div></div>
-    <div class="stat-card"><div class="stat-n" id="stat-active">—</div><div class="stat-l">Active Pipeline</div></div>
-    <div class="stat-card"><div class="stat-n" id="stat-ready">—</div><div class="stat-l">Awaiting LPA-01</div></div>
-  </div>
-
-  <div class="sl">Manuscript Pipeline</div>
-
-  <div class="filter-row">
-    <button class="filter-btn active" onclick="filterMS('all',this)">All</button>
-    <button class="filter-btn" onclick="filterMS('Caleb Moorcroft',this)">Caleb Moorcroft</button>
-    <button class="filter-btn" onclick="filterMS('Rowan Vale',this)">Rowan Vale</button>
-    <button class="filter-btn" onclick="filterMS('Damien Wilder',this)">Damien Wilder</button>
-    <button class="filter-btn" onclick="filterMS('Elias Hart',this)">Elias Hart</button>
-    <button class="filter-btn" onclick="filterMS('Charles Ashton',this)">Charles Ashton</button>
-  </div>
-
-  <div class="ms-grid" id="ms-grid"><div class="loading">Loading manuscripts…</div></div>
-</div>
-
-<!-- DISPATCH JOBS -->
-<div id="panel-dispatch" class="panel">
-  <div class="sl">Agent Job Log</div>
-  <div id="jobs-wrap"><div class="loading">Loading jobs…</div></div>
-</div>
-
-<!-- AGENTS -->
-<div id="panel-agents" class="panel">
-  <div class="sl">PPH Agent Registry</div>
-  <div class="agent-grid" id="agent-grid"></div>
-</div>
-
-<!-- DISPATCH MODAL -->
-<div class="modal-bg" id="dispatch-modal">
-  <div class="modal">
-    <div class="modal-title">Dispatch Agent Job</div>
-    <div class="modal-sub" id="modal-ms-title">—</div>
-
-    <label class="form-label">Select Agent</label>
-    <select class="form-select" id="modal-agent">
-      <option value="LPA-01">LPA-01 — Literary Production Assessment</option>
-      <option value="WRI-01">WRI-01 — Writer / Expansion Agent</option>
-      <option value="PRF-01">PRF-01 — Proofreading Agent</option>
-      <option value="FMT-01">FMT-01 — Formatting Agent</option>
-      <option value="CVR-01">CVR-01 — Cover Design Agent</option>
-      <option value="MKT-PH-01">MKT-PH-01 — Marketing Agent</option>
-      <option value="DST-01">DST-01 — Distribution Agent</option>
-      <option value="LEG-01">LEG-01 — Legal / Rights Agent</option>
-      <option value="AUD-01">AUD-01 — Audiobook Agent</option>
-      <option value="SCR-01">SCR-01 — Scoring Agent</option>
-    </select>
-
-    <label class="form-label">Task Instructions</label>
-    <textarea class="form-textarea" id="modal-task" placeholder="Describe what you need the agent to do…"></textarea>
-
-    <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-      <button class="btn-dispatch" onclick="dispatchJob()">Dispatch Agent →</button>
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <h3>Agent Roster</h3>
+      <div id="agentList"></div>
     </div>
-    <div class="dispatch-result" id="dispatch-result"></div>
+    <div class="sidebar-section">
+      <h3>Staging</h3>
+      <div id="stagingMini" class="msg" style="font-size:0.75rem;">Loading...</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('queue')">Job Queue</button>
+      <button class="tab" onclick="switchTab('library')">Staging Library</button>
+      <button class="tab" onclick="switchTab('submit')">Submit Job</button>
+    </div>
+
+    <!-- JOB QUEUE -->
+    <div class="section active" id="queue">
+      <div class="stats-row">
+        <div class="stat-card"><div class="num" id="statTotal">—</div><div class="label">Total Jobs</div></div>
+        <div class="stat-card"><div class="num" id="statQueued">—</div><div class="label">Queued</div></div>
+        <div class="stat-card"><div class="num" id="statComplete">—</div><div class="label">Complete</div></div>
+        <div class="stat-card"><div class="num" id="statFailed">—</div><div class="label">Failed</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Agent</th><th>Manuscript</th><th>Task</th><th>Status</th><th>Quality</th><th>Updated</th></tr></thead>
+        <tbody id="jobTable"><tr><td colspan="6" class="msg">Loading jobs...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- STAGING LIBRARY -->
+    <div class="section" id="library">
+      <div class="section-heading">Staging Library — Works Awaiting Pipeline</div>
+      <div class="lib-filters">
+        <span style="font-family:'Bebas Neue';font-size:0.7rem;letter-spacing:0.12em;color:var(--muted);margin-right:0.3rem;">FILTER:</span>
+        <button class="filter-btn active" onclick="filterLib('all', this)">All Staged</button>
+        <button class="filter-btn" onclick="filterLib('kdp', this)">KDP Ready</button>
+        <button class="filter-btn" onclick="filterLib('acx', this)">ACX Ready</button>
+        <button class="filter-btn" onclick="filterLib('cw', this)">CW Library Ready</button>
+        <button class="filter-btn" onclick="filterLib('pipe', this)">Pipe Ready</button>
+        <button class="filter-btn" onclick="filterLib('illustrations', this)">Needs Illustrations</button>
+      </div>
+      <div class="lib-grid" id="libGrid"><div class="msg">Loading manuscripts...</div></div>
+    </div>
+
+    <!-- SUBMIT JOB -->
+    <div class="section" id="submit">
+      <div class="section-heading">Submit Agent Job</div>
+      <div class="form-group">
+        <label>Agent</label>
+        <select id="selAgent">
+          <option value="LPA-01">LPA-01 — Literary Potential Assessor</option>
+          <option value="WRI-01">WRI-01 — Writer / Expansion Agent</option>
+          <option value="PRF-01">PRF-01 — Proofreader</option>
+          <option value="FMT-01">FMT-01 — Formatter</option>
+          <option value="AUD-01">AUD-01 — Audiobook Agent</option>
+          <option value="SCR-01">SCR-01 — Script Adapter</option>
+          <option value="CVR-01">CVR-01 — Cover Design Agent</option>
+          <option value="DST-01">DST-01 — Distribution Agent</option>
+          <option value="MKT-PH-01">MKT-PH-01 — Marketing Agent</option>
+          <option value="LEG-01">LEG-01 — Legal / Rights Agent</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Manuscript Title</label>
+        <input type="text" id="inManuscript" placeholder="e.g. Blood Ledger of Argyle" />
+      </div>
+      <div class="form-group">
+        <label>Task</label>
+        <input type="text" id="inTask" placeholder="e.g. Full LPA-01 assessment, expand chapter 3, generate cover brief" />
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="selPriority">
+          <option value="High">High</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="inNotes" placeholder="Any additional context..."></textarea>
+      </div>
+      <button class="btn" onclick="submitJob()">Submit Job</button>
+      <div id="submitMsg" style="margin-top:1rem;font-size:0.85rem;color:var(--success);display:none;">✓ Job submitted successfully.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT BUBBLE -->
+<button id="pph-chat-bubble" onclick="toggleChat()" title="PPH Literary Agent">✍</button>
+
+<!-- CHAT PANEL -->
+<div id="pph-chat-panel">
+  <div id="pph-chat-header">
+    <span class="title">PPH LITERARY AGENT</span>
+    <button class="close" onclick="toggleChat()">✕</button>
+  </div>
+  <div id="pph-chat-context">NO MANUSCRIPT SELECTED — CLICK A CARD TO SET CONTEXT</div>
+  <div id="pph-chat-messages">
+    <div class="pph-msg agent">G'day. I'm your PPH literary agent — assessment (LPA) and writing (WRI) both covered. Select a manuscript from the Staging Library to load context, or just ask me anything.</div>
+  </div>
+  <div id="pph-chat-input-row">
+    <textarea id="pph-chat-input" placeholder="Ask about assessment, expansion, cover brief, continuity..." rows="1"></textarea>
+    <button id="pph-chat-send" onclick="pphSend()">SEND</button>
   </div>
 </div>
 
 <script>
-const API_KEY = '8c0aa374be3a4d9cb50ef5905c48ce62';
-const APP_ID  = '6a09c0c145d07632a00a058f';
-const BASE    = `https://app.base44.com/api/apps/${APP_ID}/entities`;
-
-async function apiFetch(entity, query={}) {
-  const params = new URLSearchParams({ ...query, limit: 200 });
-  const r = await fetch(`${BASE}/${entity}?${params}`, {
-    headers: { 'api_key': API_KEY }
-  });
-  return r.json();
-}
-
-async function apiPost(entity, data) {
-  const r = await fetch(`${BASE}/${entity}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'api_key': API_KEY },
-    body: JSON.stringify(data)
-  });
-  return r.json();
-}
-
+const APP_ID = '6a09c0c145d07632a00a058f';
+const BASE_URL = `https://app.base44.com/api/apps/${APP_ID}`;
+let chatOpen = false;
+let chatMessages = [];
+let activeManuscript = null;
 let allManuscripts = [];
 let currentFilter = 'all';
-let currentMS = null;
 
-const penColour = {
-  'Caleb Moorcroft': 't-cm',
-  'Rowan Vale': 't-rw',
-  'Damien Wilder': 't-dw',
-  'Elias Hart': 't-eh',
-  'Charles Ashton': 't-ca',
-};
-
-function stageColour(stage='') {
-  if (stage.includes('LPA')) return '#F39C12';
-  if (stage.includes('Published')) return '#2ECC71';
-  if (stage.includes('Dead') || stage.includes('Archived')) return '#666';
-  if (stage.includes('WRI')) return '#5B8DEF';
-  if (stage.includes('Draft')) return '#C9A84C';
-  return 'rgba(242,240,235,0.5)';
-}
-
-function renderManuscripts(filter='all') {
-  const grid = document.getElementById('ms-grid');
-  const list = filter === 'all' ? allManuscripts : allManuscripts.filter(m => m.pen_name === filter);
-  const active = allManuscripts.filter(m => m.status === 'Active');
-  const awaiting = allManuscripts.filter(m => (m.pipeline_stage||'').includes('LPA'));
-
-  document.getElementById('stat-total').textContent = allManuscripts.length;
-  document.getElementById('stat-active').textContent = active.length;
-  document.getElementById('stat-ready').textContent = awaiting.length;
-
-  if (!list.length) { grid.innerHTML = '<div class="empty">No manuscripts found.</div>'; return; }
-
-  grid.innerHTML = list.map(m => `
-    <div class="ms-card">
-      <div class="ms-title">${m.title || 'Untitled'}</div>
-      <div class="ms-meta">${m.pen_name || '—'} ${m.word_count ? '· ' + m.word_count.toLocaleString() + ' words' : ''}</div>
-      <div class="ms-stage" style="color:${stageColour(m.pipeline_stage)}">${m.pipeline_stage || 'No stage set'}</div>
-      <div class="ms-tags">
-        <span class="tag ${penColour[m.pen_name]||'t-ca'}">${m.pen_name||'Unknown'}</span>
-        <span class="tag" style="background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--border2)">${m.status||'—'}</span>
-      </div>
-      ${m.status !== 'Archived' ? `<button class="dispatch-btn" onclick='openModal(${JSON.stringify({id:m.id,title:m.title,pen_name:m.pen_name,stage:m.pipeline_stage})})'>Dispatch Agent →</button>` : ''}
-    </div>
-  `).join('');
-}
-
-function filterMS(val, el) {
-  currentFilter = val;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  renderManuscripts(val);
-}
-
-async function loadManuscripts() {
-  try {
-    const data = await apiFetch('CWManuscript');
-    allManuscripts = data.records || data || [];
-    renderManuscripts();
-  } catch(e) {
-    document.getElementById('ms-grid').innerHTML = '<div class="empty">Failed to load manuscripts.</div>';
-  }
-}
-
-async function loadJobs() {
-  const wrap = document.getElementById('jobs-wrap');
-  try {
-    const data = await apiFetch('CWAgentJob');
-    const jobs = (data.records || data || []).slice(0,50);
-    if (!jobs.length) { wrap.innerHTML = '<div class="empty">No jobs logged yet.</div>'; return; }
-
-    const statusClass = s => {
-      if (!s) return 's-queued';
-      const l = s.toLowerCase();
-      if (l.includes('complete')) return 's-complete';
-      if (l.includes('progress') || l.includes('running')) return 's-progress';
-      if (l.includes('fail') || l.includes('error')) return 's-fail';
-      return 's-queued';
-    };
-
-    wrap.innerHTML = `<table class="jobs-table">
-      <thead><tr>
-        <th>Agent</th><th>Manuscript</th><th>Task</th><th>Status</th><th>Date</th>
-      </tr></thead>
-      <tbody>${jobs.map(j => `<tr>
-        <td style="color:var(--gold);font-weight:700;font-size:11px">${j.agent_id||'—'}</td>
-        <td>${(j.manuscript_title||'—').substring(0,40)}</td>
-        <td style="color:var(--muted);font-size:11px">${(j.task||'—').substring(0,50)}</td>
-        <td><span class="status-badge ${statusClass(j.status)}">${j.status||'—'}</span></td>
-        <td style="color:var(--muted);font-size:11px">${j.created_date ? new Date(j.created_date).toLocaleDateString('en-AU') : '—'}</td>
-      </tr>`).join('')}</tbody>
-    </table>`;
-  } catch(e) {
-    wrap.innerHTML = '<div class="empty">Failed to load jobs.</div>';
-  }
-}
-
-const agents = [
-  { id:'LPA-01', name:'Literary Production Assessment', role:'Structural assessment, narrative arc, pacing, canon compliance, LPA scoring.', status:'Active' },
-  { id:'WRI-01', name:'Writer / Expansion Agent', role:'Prose expansion, chapter bridging, word count deficit resolution, continuity.', status:'Active' },
-  { id:'PRF-01', name:'Proofreading Agent', role:'Grammar, punctuation, style consistency, line edits.', status:'Active' },
-  { id:'FMT-01', name:'Formatting Agent', role:'EPUB, PDF, DOCX formatting for KDP and library platforms.', status:'Active' },
-  { id:'CVR-01', name:'Cover Design Agent', role:'Cover briefs, image prompts, design direction per pen-name visual canon.', status:'Active' },
-  { id:'MKT-PH-01', name:'Marketing Agent', role:'Blurbs, ad copy, launch briefs, social content for CW titles.', status:'Active' },
-  { id:'DST-01', name:'Distribution Agent', role:'KDP submission, platform listing, ASIN/ISBN tracking.', status:'Active' },
-  { id:'LEG-01', name:'Legal / Rights Agent', role:'Copyright registration, rights register, contract review.', status:'Active' },
-  { id:'AUD-01', name:'Audiobook Agent', role:'Audiobook production briefs, ACX submissions, narration specs.', status:'Active' },
-  { id:'SCR-01', name:'Scoring Agent', role:'Manuscript scoring, competitive analysis, market positioning.', status:'Active' },
+const AGENTS = [
+  { id: 'LPA-01', name: 'Literary Potential Assessor' },
+  { id: 'WRI-01', name: 'Writer / Expansion' },
+  { id: 'PRF-01', name: 'Proofreader' },
+  { id: 'FMT-01', name: 'Formatter' },
+  { id: 'AUD-01', name: 'Audiobook Agent' },
+  { id: 'SCR-01', name: 'Script Adapter' },
+  { id: 'CVR-01', name: 'Cover Design' },
+  { id: 'DST-01', name: 'Distribution' },
+  { id: 'MKT-PH-01', name: 'Marketing' },
+  { id: 'LEG-01', name: 'Legal / Rights' },
 ];
 
-function loadAgents() {
-  const grid = document.getElementById('agent-grid');
-  grid.innerHTML = agents.map(a => `
+/* ── TABS ── */
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.tab[onclick="switchTab('${name}')"]`).classList.add('active');
+  document.getElementById(name).classList.add('active');
+  if (name === 'library') renderLibrary();
+}
+
+/* ── CLOCK ── */
+setInterval(() => {
+  document.getElementById('clock').textContent = new Date().toLocaleString('en-AU', { hour12: false });
+}, 1000);
+
+/* ── AGENTS ── */
+function renderAgents(jobs) {
+  const counts = {};
+  AGENTS.forEach(a => counts[a.id] = 0);
+  jobs.forEach(j => { if (counts[j.agent_id] !== undefined) counts[j.agent_id]++; });
+  document.getElementById('agentList').innerHTML = AGENTS.map(a => `
     <div class="agent-card">
       <div class="agent-id">${a.id}</div>
       <div class="agent-name">${a.name}</div>
-      <div class="agent-role">${a.role}</div>
-      <div class="agent-status" style="color:var(--green)">● ${a.status}</div>
-    </div>
-  `).join('');
+      <div class="agent-status">
+        <span class="dot ${counts[a.id] ? '' : 'idle'}"></span>
+        ${counts[a.id] ? counts[a.id] + ' active' : 'Idle'}
+      </div>
+    </div>`).join('');
 }
 
-function openModal(ms) {
-  currentMS = ms;
-  document.getElementById('modal-ms-title').textContent = ms.title + ' · ' + ms.pen_name;
-  document.getElementById('modal-task').value = '';
-  document.getElementById('dispatch-result').style.display = 'none';
-
-  // Pre-fill task based on stage
-  const stage = ms.stage || '';
-  if (stage.includes('LPA')) document.getElementById('modal-task').value = 'Run full LPA-01 structural assessment. Output: score, issues, recommendations.';
-  else if (stage.includes('WRI')) document.getElementById('modal-task').value = 'Expand manuscript to commercial word count target. Maintain tone, continuity, and canon.';
-
-  document.getElementById('dispatch-modal').classList.add('open');
-}
-
-function closeModal() {
-  document.getElementById('dispatch-modal').classList.remove('open');
-  currentMS = null;
-}
-
-async function dispatchJob() {
-  if (!currentMS) return;
-  const agentId = document.getElementById('modal-agent').value;
-  const task = document.getElementById('modal-task').value.trim();
-  const res = document.getElementById('dispatch-result');
-
-  if (!task) { res.textContent = 'Task instructions required.'; res.className = 'dispatch-result err'; res.style.display='block'; return; }
-
-  const agentName = agents.find(a => a.id === agentId)?.name || agentId;
-
+/* ── JOB QUEUE ── */
+async function loadJobs() {
   try {
-    await apiPost('CWAgentJob', {
-      agent_id: agentId,
-      agent_name: agentName,
-      manuscript_id: currentMS.id,
-      manuscript_title: currentMS.title,
-      task: task,
-      status: 'Queued',
-      interaction_id: `DISPATCH-CW-${Date.now()}-PMAJ`
-    });
-    res.textContent = `✓ ${agentId} dispatched for "${currentMS.title}". Job queued.`;
-    res.className = 'dispatch-result ok';
-    res.style.display = 'block';
-    setTimeout(() => { closeModal(); loadJobs(); }, 1800);
+    const r = await fetch(`${BASE_URL}/entities/CWAgentJob/`, { headers: { 'x-api-key': 'public' } });
+    const d = await r.json();
+    const jobs = (d.data || []).sort((a,b) => new Date(b.updated_date) - new Date(a.updated_date));
+    renderAgents(jobs);
+    const tbody = document.getElementById('jobTable');
+    if (!jobs.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="msg">No jobs yet. Submit one to get started.</td></tr>';
+      ['statTotal','statQueued','statComplete','statFailed'].forEach(id => document.getElementById(id).textContent = '0');
+      return;
+    }
+    document.getElementById('statTotal').textContent = jobs.length;
+    document.getElementById('statQueued').textContent = jobs.filter(j => (j.status||'').toLowerCase() === 'queued').length;
+    document.getElementById('statComplete').textContent = jobs.filter(j => (j.status||'').toLowerCase() === 'complete').length;
+    document.getElementById('statFailed').textContent = jobs.filter(j => (j.status||'').toLowerCase() === 'failed').length;
+    tbody.innerHTML = jobs.slice(0,50).map(j => `
+      <tr>
+        <td><strong style="color:var(--aurum);font-family:'Bebas Neue'">${j.agent_id||'—'}</strong></td>
+        <td>${j.manuscript_title||'—'}</td>
+        <td style="color:var(--muted)">${(j.task||'—').slice(0,55)}</td>
+        <td><span class="badge ${(j.status||'queued').toLowerCase()}">${j.status||'—'}</span></td>
+        <td>${j.quality_score ? j.quality_score + '/10' : '—'}</td>
+        <td style="color:var(--muted);font-size:0.78rem">${j.updated_date ? new Date(j.updated_date).toLocaleDateString('en-AU') : '—'}</td>
+      </tr>`).join('');
   } catch(e) {
-    res.textContent = 'Dispatch failed. Try again.';
-    res.className = 'dispatch-result err';
-    res.style.display = 'block';
+    document.getElementById('jobTable').innerHTML = '<tr><td colspan="6" class="msg">Error loading jobs.</td></tr>';
   }
 }
 
-function switchTab(t) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-  document.getElementById('panel-'+t).classList.add('active');
-  const tabs = ['manuscripts','dispatch','agents'];
-  document.querySelectorAll('.tab')[tabs.indexOf(t)]?.classList.add('active');
-  if (t === 'dispatch') loadJobs();
+/* ── STAGING LIBRARY ── */
+async function loadManuscripts() {
+  try {
+    const r = await fetch(`${BASE_URL}/entities/CWManuscript/`, { headers: { 'x-api-key': 'public' } });
+    const d = await r.json();
+    allManuscripts = d.data || [];
+    // sidebar mini
+    const staged = allManuscripts.filter(m => m.staged || m.pipeline_stage === 'Staged' || m.pipeline_stage === 'Pipe Ready');
+    document.getElementById('stagingMini').innerHTML = staged.length
+      ? `<div style="font-family:'Bebas Neue';font-size:1.4rem;color:var(--aurum)">${staged.length}</div><div style="font-size:0.7rem;color:var(--muted);font-family:'Bebas Neue';letter-spacing:0.1em">WORKS STAGED</div>`
+      : '<div style="font-size:0.75rem;color:var(--muted)">None staged yet</div>';
+  } catch(e) {}
 }
 
-// init
+function filterLib(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLibrary();
+}
+
+function renderLibrary() {
+  let ms = allManuscripts.filter(m => m.staged || m.interior_ready || m.pipeline_stage === 'Staged' || m.pipeline_stage === 'Pipe Ready' || m.pipeline_stage === 'Cover Design');
+  if (currentFilter === 'kdp') ms = ms.filter(m => m.kdp_ready);
+  if (currentFilter === 'acx') ms = ms.filter(m => m.acx_ready);
+  if (currentFilter === 'cw') ms = ms.filter(m => m.cw_library_ready);
+  if (currentFilter === 'pipe') ms = ms.filter(m => m.pipe_ready);
+  if (currentFilter === 'illustrations') ms = ms.filter(m => m.illustrations_required && !m.illustrations_ready);
+  const grid = document.getElementById('libGrid');
+  if (!ms.length) {
+    grid.innerHTML = '<div class="msg">No manuscripts match this filter.</div>';
+    return;
+  }
+  grid.innerHTML = ms.map(m => {
+    const pipelineClass = m.pipeline_stage === 'Staged' ? 'pipeline-staged' : m.pipeline_stage === 'Pipe Ready' ? 'pipeline-pipe' : 'pipeline-other';
+    const illFlag = m.illustrations_required
+      ? (m.illustrations_ready ? '<span class="flag on">ILLUS ✓</span>' : '<span class="flag needed">ILLUS NEEDED</span>')
+      : '<span class="flag off">NO ILLUS</span>';
+    return `
+    <div class="ms-card" id="mscard-${m.id}" onclick="selectManuscript(${JSON.stringify(m).replace(/"/g,'&quot;')}, '${m.id}')">
+      <span class="ms-pipeline ${pipelineClass}">${m.pipeline_stage || 'Unknown'}</span>
+      <div class="ms-title">${m.title || 'Untitled'}</div>
+      <div class="ms-pen">${m.pen_name || '—'} · ${m.genre || '—'}${m.series_name ? ' · ' + m.series_name + (m.series_position ? ' #' + m.series_position : '') : ''}</div>
+      <div class="ms-meta">${m.word_count ? m.word_count.toLocaleString() + ' words' : '—'} · ${m.chapter_count ? m.chapter_count + ' chapters' : '—'}</div>
+      <div class="ms-flags">
+        <span class="flag ${m.interior_ready ? 'on' : 'off'}">INTERIOR ${m.interior_ready ? '✓' : '✗'}</span>
+        <span class="flag ${m.cover_ready ? 'on' : 'off'}">COVER ${m.cover_ready ? '✓' : '✗'}</span>
+        ${illFlag}
+        <span class="flag ${m.kdp_ready ? 'on' : 'off'}">KDP</span>
+        <span class="flag ${m.acx_ready ? 'on' : 'off'}">ACX</span>
+        <span class="flag ${m.cw_library_ready ? 'on' : 'off'}">CW LIB</span>
+      </div>
+      <div class="ms-actions">
+        ${m.pipe_ready
+          ? '<span class="badge pipe-ready">PIPE READY</span>'
+          : '<button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();markPipeReady(\'' + m.id + '\')">Mark Pipe Ready</button>'}
+        <button class="btn btn-sm" onclick="event.stopPropagation();openChatFor(${JSON.stringify(m).replace(/"/g,'&quot;')})">Chat</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectManuscript(ms, id) {
+  document.querySelectorAll('.ms-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('mscard-' + id);
+  if (card) card.classList.add('selected');
+  setChat(ms);
+}
+
+function openChatFor(ms) {
+  setChat(ms);
+  if (!chatOpen) toggleChat();
+}
+
+function setChat(ms) {
+  activeManuscript = ms;
+  const ctx = document.getElementById('pph-chat-context');
+  ctx.textContent = ms ? `📖 ${ms.title || 'Untitled'} · ${ms.pen_name || '—'} · ${ms.pipeline_stage || '—'}` : 'NO MANUSCRIPT SELECTED';
+  ctx.style.color = ms ? 'var(--aurum)' : 'var(--muted)';
+}
+
+async function markPipeReady(id) {
+  try {
+    await fetch(`${BASE_URL}/entities/CWManuscript/${id}/`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': 'public' },
+      body: JSON.stringify({ pipe_ready: true, pipeline_stage: 'Pipe Ready' })
+    });
+    await loadManuscripts();
+    renderLibrary();
+  } catch(e) { alert('Update failed.'); }
+}
+
+/* ── SUBMIT JOB ── */
+async function submitJob() {
+  const agent_id = document.getElementById('selAgent').value;
+  const manuscript_title = document.getElementById('inManuscript').value.trim();
+  const task = document.getElementById('inTask').value.trim();
+  const priority = document.getElementById('selPriority').value;
+  const notes = document.getElementById('inNotes').value.trim();
+  if (!manuscript_title || !task) { alert('Manuscript and task are required.'); return; }
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const interaction_id = `JOB-CW-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}-PMAJ-001`;
+  try {
+    const r = await fetch(`${BASE_URL}/entities/CWAgentJob/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': 'public' },
+      body: JSON.stringify({ agent_id, agent_name: agent_id, manuscript_title, task, status: 'Queued', priority, job_notes: notes, interaction_id })
+    });
+    if (r.ok) {
+      document.getElementById('submitMsg').style.display = 'block';
+      setTimeout(() => document.getElementById('submitMsg').style.display = 'none', 3000);
+      document.getElementById('inManuscript').value = '';
+      document.getElementById('inTask').value = '';
+      document.getElementById('inNotes').value = '';
+      loadJobs();
+    } else { alert('Submission failed.'); }
+  } catch(e) { alert('Network error.'); }
+}
+
+/* ── CHAT ── */
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('pph-chat-panel').classList.toggle('open', chatOpen);
+  if (chatOpen) document.getElementById('pph-chat-input').focus();
+}
+
+function addMsg(role, text) {
+  const box = document.getElementById('pph-chat-messages');
+  const div = document.createElement('div');
+  div.className = `pph-msg ${role}`;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+async function pphSend() {
+  const input = document.getElementById('pph-chat-input');
+  const send = document.getElementById('pph-chat-send');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  send.disabled = true;
+  addMsg('user', text);
+
+  let system = 'You are a PPH literary agent with dual capability: LPA-01 (literary assessment — commercial potential, structure, prose quality, market fit) and WRI-01 (writing/expansion — drafting prose, expanding outlines, bridging chapters, fixing continuity). Be direct, sharp, and professional. Plain text only. No markdown headers.';
+  if (activeManuscript) {
+    const m = activeManuscript;
+    system += `\n\nACTIVE MANUSCRIPT:\nTitle: ${m.title||'—'}\nPen Name: ${m.pen_name||'—'}\nGenre: ${m.genre||'—'} / ${m.subgenre||'—'}\nSeries: ${m.series_name||'—'} #${m.series_position||'—'}\nPipeline: ${m.pipeline_stage||'—'}\nWords: ${m.word_count||'—'} | Chapters: ${m.chapter_count||'—'}\nInterior Ready: ${m.interior_ready?'Yes':'No'} | Cover Ready: ${m.cover_ready?'Yes':'No'}\nIllustrations Required: ${m.illustrations_required?'Yes':'No'} | Ready: ${m.illustrations_ready?'Yes':'No'}\nKDP: ${m.kdp_ready?'✓':'✗'} | ACX: ${m.acx_ready?'✓':'✗'} | CW Lib: ${m.cw_library_ready?'✓':'✗'}\nLPA Assessment: ${m.lpa_assessment||'Not yet assessed'}\nBlurb: ${m.blurb||'—'}\nNotes: ${m.notes||'—'}`;
+  }
+
+  chatMessages.push({ role: 'user', content: text });
+  const typing = addMsg('agent', 'Thinking...');
+  typing.classList.add('typing');
+
+  try {
+    const res = await fetch(`${BASE_URL}/functions/pphChatAgent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': 'public' },
+      body: JSON.stringify({ messages: chatMessages, systemContext: system })
+    });
+    const data = await res.json();
+    const reply = data.reply || data.message || 'No response received.';
+    typing.textContent = reply;
+    typing.classList.remove('typing');
+    chatMessages.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    typing.textContent = 'Connection error — backend function may be deploying. Try again shortly.';
+    typing.classList.remove('typing');
+  }
+  send.disabled = false;
+  document.getElementById('pph-chat-input').focus();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('pph-chat-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); pphSend(); }
+  });
+});
+
+/* ── INIT ── */
+loadJobs();
 loadManuscripts();
-loadAgents();
+setInterval(loadJobs, 30000);
 </script>
 </body>
 </html>
